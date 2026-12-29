@@ -1,0 +1,307 @@
+
+
+<!DOCTYPE html>
+
+<html lang="bn">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Imran Video Transcode</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#f7f7fb;color:#20212a;font-family:Arial,sans-serif}
+
+.wrap{max-width:520px;margin:auto;padding:16px}
+
+.top{display:flex;align-items:center;justify-content:space-between;background:white;padding:13px;border-radius:16px;box-shadow:0 3px 14px #0000000d}
+
+.brand{font-size:19px;font-weight:900;color:#e52d42}
+
+a{text-decoration:none}
+
+.telegram{background:#168bd0;color:white;padding:10px 13px;border-radius:10px;font-weight:bold}
+
+.owner{margin-top:12px;background:#fff5d9;padding:12px;border-radius:12px;text-align:center;color:#805b00;font-size:13px}
+
+h1{text-align:center;margin:25px 0 5px;font-size:35px;color:#e52d42}
+
+h2{text-align:center;margin:0;font-size:29px}
+
+.sub{text-align:center;color:#777;font-size:14px;line-height:1.6}
+
+.methods{display:flex;gap:8px;margin:20px 0}
+
+.method{flex:1;padding:13px 5px;border:1px solid #ddd;background:white;border-radius:12px;font-weight:bold}
+
+.method.active{background:#e52d42;color:white;border-color:#e52d42}
+
+.card{background:white;border-radius:17px;padding:17px;margin:15px 0;box-shadow:0 3px 15px #0000000a}
+
+.upload{border:2px dashed #e52d42;text-align:center;padding:25px 15px}
+
+.upload-icon{font-size:38px;color:#168bd0}
+
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;background:#e52d42;color:white;font-size:16px;font-weight:bold;margin-top:13px}
+
+.small{font-size:12px;color:#777;line-height:1.6}
+
+input[type=file]{display:none}
+
+input[type=text]{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font-size:14px;margin-top:10px}
+
+.result{background:#f5f6fa;padding:12px;border-radius:10px;margin-top:12px;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+
+.pay{display:flex;justify-content:space-around;align-items:center;text-align:center;gap:8px}
+
+.pay strong{font-size:17px}
+
+.price{border:1px solid #eee;padding:12px;border-radius:12px;margin-top:10px}
+
+.price b{color:#e52d42}
+
+.notice{background:#fff4e8;padding:12px;border-radius:10px;color:#79532d;font-size:12px;line-height:1.6}
+
+footer{text-align:center;color:#888;font-size:12px;padding:20px}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="wrap">
+
+<header class="top">
+
+  <div class="brand">▶ IMRAN</div>
+
+  <a class="telegram" href="https://t.me/+tDlA9p7mZiAyNjk1" target="_blank">Telegram ↗</a>
+
+</header>
+
+<div class="owner">👑 OWNER FREE • সাধারণ ব্যবহারকারীর জন্য প্রতিদিন ২টি ফ্রি ভিডিও</div>
+
+<h1>Imran</h1>
+
+<h2>Video Transcode</h2>
+
+<p class="sub">মূল ভিডিওর ফাইল অপরিবর্তিত রাখার চেষ্টা।<br>নতুন করে Encode বা Compress করা হবে না।</p>
+
+<div class="methods">
+
+  <button class="method active" onclick="chooseMode(this,'HD')">🔵 HD</button>
+
+  <button class="method" onclick="chooseMode(this,'Instant')">⚡ Instant</button>
+
+  <button class="method" onclick="chooseMode(this,'Premium')">💎 Premium</button>
+
+</div>
+
+<div class="card">
+
+  <div class="upload">
+
+    <div class="upload-icon">☁️⬆</div>
+
+    <h3>আপনার ভিডিও আপলোড করুন</h3>
+
+    <p class="small">ভিডিও নির্বাচন করে ফাইলের তথ্য দেখুন</p>
+
+    <label class="btn" for="videoFile">📁 ফাইল নির্বাচন করুন</label>
+
+    <input id="videoFile" type="file" accept="video/*">
+
+    <p class="small">Original File • No Re-encode</p>
+
+  </div>
+
+  <div id="videoInfo" class="result">এখনো কোনো ভিডিও নির্বাচন করা হয়নি।</div>
+
+  <a id="download" class="btn" style="display:none;text-align:center" download>⬇ অরিজিনাল ভিডিও ডাউনলোড</a>
+
+</div>
+
+<div class="card">
+
+  <h3 style="color:#e52d42">TikTok লিংক চেকার</h3>
+
+  <p class="small">TikTok ভিডিওর লিংক এখানে পেস্ট করুন।</p>
+
+  <input id="tiktokUrl" type="text" placeholder="https://www.tiktok.com/@username/video/...">
+
+  <button class="btn" onclick="checkTikTok()">কোয়ালিটি যাচাই করুন</button>
+
+  <div id="linkResult" class="result" style="display:none"></div>
+
+</div>
+
+<div class="card">
+
+  <h3>💳 পেমেন্ট মেথড</h3>
+
+  <div class="pay">
+
+    <div><strong style="color:#d82970">bKash</strong><br><small>বিকাশ</small></div>
+
+    <div><strong style="color:#ed6b22">নগদ</strong><br><small>Nagad</small></div>
+
+  </div>
+
+  <p style="text-align:center;font-size:20px;font-weight:bold">01723253940</p>
+
+  <p class="small" style="text-align:center">বিকাশ / নগদ — একই নম্বর</p>
+
+  <div class="price">৳৫০ — <b>১০টি ভিডিও</b></div>
+
+  <div class="price">৳১০০ — <b>২৫টি ভিডিও</b></div>
+
+  <div class="price">৳২০০ — <b>৬০টি ভিডিও</b></div>
+
+  <p class="notice">পেমেন্ট করার আগে প্যাকেজ ও নম্বর যাচাই করুন। পেমেন্ট যাচাই ও ভিডিও ক্রেডিট চালুর ব্যবস্থা সার্ভারে সংযুক্ত করতে হবে।</p>
+
+</div>
+
+<div class="card">
+
+  <h3>📢 Telegram Join Required</h3>
+
+  <p class="small">ভিডিও প্রসেসিং ব্যবহারের আগে আমাদের Telegram চ্যানেলে জয়েন করুন।</p>
+
+  <a class="btn" href="https://t.me/+tDlA9p7mZiAyNjk1" target="_blank" style="text-align:center">Telegram-এ Join করুন ↗</a>
+
+  <p class="notice">প্রকৃত সদস্য যাচাই চালু করতে Telegram Bot ও সার্ভার সংযোগ প্রয়োজন। শুধু এই HTML পেজ দিয়ে জয়েন যাচাই করা যায় না।</p>
+
+</div>
+
+<div class="notice">
+
+  গুরুত্বপূর্ণ: এই পেজ ভিডিওকে নতুন করে Encode বা Compress করে না। TikTok-এ আপলোডের পর TikTok নিজস্বভাবে ভিডিও কমপ্রেস করতে পারে। এই ওয়েবসাইট তা নিয়ন্ত্রণ করতে পারে না।
+
+</div>
+
+<footer>Imran Video Transcode • Original File Pass-through</footer>
+
+</div>
+
+<script>
+
+let selectedMode = "HD";
+
+let currentURL = null;
+
+function chooseMode(button,mode){
+
+  document.querySelectorAll(".method").forEach(x=>x.classList.remove("active"));
+
+  button.classList.add("active");
+
+  selectedMode = mode;
+
+}
+
+const fileInput = document.getElementById("videoFile");
+
+fileInput.addEventListener("change",()=>{
+
+  const file = fileInput.files[0];
+
+  if(!file)return;
+
+  if(currentURL)URL.revokeObjectURL(currentURL);
+
+  currentURL = URL.createObjectURL(file);
+
+  const video = document.createElement("video");
+
+  video.preload = "metadata";
+
+  video.onloadedmetadata = ()=>{
+
+    const width = video.videoWidth;
+
+    const height = video.videoHeight;
+
+    const duration = video.duration;
+
+    document.getElementById("videoInfo").innerHTML =
+
+      "<b>ভিডিও তথ্য</b><br>"+
+
+      "নাম: "+escapeHTML(file.name)+"<br>"+
+
+      "সাইজ: "+(file.size/1024/1024).toFixed(2)+" MB<br>"+
+
+      "রেজোলিউশন: "+(width && height ? width+" × "+height : "পাওয়া যায়নি")+"<br>"+
+
+      "দৈর্ঘ্য: "+(Number.isFinite(duration)?duration.toFixed(1)+" সেকেন্ড":"পাওয়া যায়নি")+"<br>"+
+
+      "নির্বাচিত মোড: "+selectedMode+
+
+      "<br><small>এটি মূল ফাইলের তথ্য; ভিডিও রি-এনকোড করা হয়নি।</small>";
+
+    const link = document.getElementById("download");
+
+    link.href = currentURL;
+
+    link.download = file.name;
+
+    link.style.display = "block";
+
+  };
+
+  video.onerror = ()=>{
+
+    document.getElementById("videoInfo").textContent =
+
+      "এই ভিডিওর তথ্য ব্রাউজারে পড়া যায়নি।";
+
+  };
+
+  video.src = currentURL;
+
+});
+
+function escapeHTML(value){
+
+  return value.replace(/[&<>"']/g,c=>({
+
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+
+  })[c]);
+
+}
+
+function checkTikTok(){
+
+  const url = document.getElementById("tiktokUrl").value.trim();
+
+  const box = document.getElementById("linkResult");
+
+  box.style.display = "block";
+
+  try{
+
+    const parsed = new URL(url);
+
+    const host = parsed.hostname.toLowerCase();
+
+    if(!host.endsWith("tiktok.com")){
+
+      throw new Error("invalid");
+
+    }
+
+    box.textContent =
+
+      "TikTok লিংকটি সঠিক ফরম্যাটের মনে হচ্ছে। তবে শুধু লিংক দিয়ে প্রকৃত Resolution, FPS বা Bitrate যাচাই করা যাচ্ছে না। এজন্য TikTok তথ্য সংগ্রহের সার্ভার সংযোগ প্রয়োজন।";
+
+  }catch(e){
+
+    box.textContent = "সঠিক TikTok ভিডিও লিংক দিন।";
