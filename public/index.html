@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 
 <html lang="bn">
@@ -26,6 +24,14 @@ body{margin:0;background:#f7f7fb;color:#20212a;font-family:Arial,sans-serif}
 
 a{text-decoration:none}
 
+.top-right{display:flex;align-items:center;gap:8px}
+
+.lang{display:flex;gap:3px;background:#f0f1f5;padding:3px;border-radius:9px}
+
+.lang button{border:0;background:transparent;padding:6px 8px;border-radius:7px;font-weight:bold;color:#555;cursor:pointer}
+
+.lang button.active{background:#e52d42;color:#fff}
+
 .telegram{background:#168bd0;color:white;padding:10px 13px;border-radius:10px;font-weight:bold}
 
 .owner{margin-top:12px;background:#fff5d9;padding:12px;border-radius:12px;text-align:center;color:#805b00;font-size:13px}
@@ -38,7 +44,7 @@ h2{text-align:center;margin:0;font-size:29px}
 
 .methods{display:flex;gap:8px;margin:20px 0}
 
-.method{flex:1;padding:13px 5px;border:1px solid #ddd;background:white;border-radius:12px;font-weight:bold}
+.method{flex:1;padding:13px 5px;border:1px solid #ddd;background:white;border-radius:12px;font-weight:bold;cursor:pointer}
 
 .method.active{background:#e52d42;color:white;border-color:#e52d42}
 
@@ -48,7 +54,7 @@ h2{text-align:center;margin:0;font-size:29px}
 
 .upload-icon{font-size:38px;color:#168bd0}
 
-.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;background:#e52d42;color:white;font-size:16px;font-weight:bold;margin-top:13px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;background:#e52d42;color:white;font-size:16px;font-weight:bold;margin-top:13px;cursor:pointer}
 
 .small{font-size:12px;color:#777;line-height:1.6}
 
@@ -70,6 +76,8 @@ input[type=text]{width:100%;padding:13px;border:1px solid #ddd;border-radius:10p
 
 footer{text-align:center;color:#888;font-size:12px;padding:20px}
 
+.hidden{display:none!important}
+
 </style>
 
 </head>
@@ -82,17 +90,47 @@ footer{text-align:center;color:#888;font-size:12px;padding:20px}
 
   <div class="brand">▶ IMRAN</div>
 
-  <a class="telegram" href="https://t.me/+tDlA9p7mZiAyNjk1" target="_blank">Telegram ↗</a>
+  <div class="top-right">
+
+    <div class="lang">
+
+      <button type="button" id="enBtn" onclick="setLanguage('en')">EN</button>
+
+      <button type="button" id="bnBtn" class="active" onclick="setLanguage('bn')">BN</button>
+
+    </div>
+
+    <a class="telegram" href="https://t.me/+tDlA9p7mZiAyNjk1" target="_blank" rel="noopener">Telegram ↗</a>
+
+  </div>
 
 </header>
 
-<div class="owner">👑 OWNER FREE • সাধারণ ব্যবহারকারীর জন্য প্রতিদিন ২টি ফ্রি ভিডিও</div>
+<div class="owner"
+
+data-en="👑 OWNER FREE • 2 free videos daily for regular users"
+
+data-bn="👑 OWNER FREE • সাধারণ ব্যবহারকারীর জন্য প্রতিদিন ২টি ফ্রি ভিডিও">
+
+👑 OWNER FREE • সাধারণ ব্যবহারকারীর জন্য প্রতিদিন ২টি ফ্রি ভিডিও
+
+</div>
 
 <h1>Imran</h1>
 
-<h2>Video Transcode</h2>
+<h2 data-en="Video Transcode" data-bn="ভিডিও ট্রান্সকোড">ভিডিও ট্রান্সকোড</h2>
 
-<p class="sub">মূল ভিডিওর ফাইল অপরিবর্তিত রাখার চেষ্টা।<br>নতুন করে Encode বা Compress করা হবে না।</p>
+<p class="sub"
+
+data-en="We try to keep the original video file unchanged.<br>No new encoding or compression is performed in this demo."
+
+data-bn="মূল ভিডিওর ফাইল অপরিবর্তিত রাখার চেষ্টা।<br>নতুন করে Encode বা Compress করা হবে না।">
+
+মূল ভিডিওর ফাইল অপরিবর্তিত রাখার চেষ্টা।<br>
+
+নতুন করে Encode বা Compress করা হবে না।
+
+</p>
 
 <div class="methods">
 
@@ -100,7 +138,7 @@ footer{text-align:center;color:#888;font-size:12px;padding:20px}
 
   <button class="method" onclick="chooseMode(this,'Instant')">⚡ Instant</button>
 
-  <button class="method" onclick="chooseMode(this,'Premium')">💎 Premium</button>
+  <button class="method" id="premiumMode" onclick="openPremium(this)">💎 Premium</button>
 
 </div>
 
@@ -110,11 +148,31 @@ footer{text-align:center;color:#888;font-size:12px;padding:20px}
 
     <div class="upload-icon">☁️⬆</div>
 
-    <h3>আপনার ভিডিও আপলোড করুন</h3>
+    <h3 data-en="Upload your video" data-bn="আপনার ভিডিও আপলোড করুন">
 
-    <p class="small">ভিডিও নির্বাচন করে ফাইলের তথ্য দেখুন</p>
+    আপনার ভিডিও আপলোড করুন
 
-    <label class="btn" for="videoFile">📁 ফাইল নির্বাচন করুন</label>
+    </h3>
+
+    <p class="small"
+
+    data-en="Select a video to view file information"
+
+    data-bn="ভিডিও নির্বাচন করে ফাইলের তথ্য দেখুন">
+
+    ভিডিও নির্বাচন করে ফাইলের তথ্য দেখুন
+
+    </p>
+
+    <label class="btn" for="videoFile"
+
+    data-en="📁 Select video file"
+
+    data-bn="📁 ফাইল নির্বাচন করুন">
+
+    📁 ফাইল নির্বাচন করুন
+
+    </label>
 
     <input id="videoFile" type="file" accept="video/*">
 
@@ -122,71 +180,225 @@ footer{text-align:center;color:#888;font-size:12px;padding:20px}
 
   </div>
 
-  <div id="videoInfo" class="result">এখনো কোনো ভিডিও নির্বাচন করা হয়নি।</div>
+  <div id="videoInfo" class="result">
 
-  <a id="download" class="btn" style="display:none;text-align:center" download>⬇ অরিজিনাল ভিডিও ডাউনলোড</a>
+  এখনো কোনো ভিডিও নির্বাচন করা হয়নি।
+
+  </div>
+
+  <a id="download" class="btn"
+
+  style="display:none;text-align:center"
+
+  download
+
+  data-en="⬇ Download original video"
+
+  data-bn="⬇ অরিজিনাল ভিডিও ডাউনলোড">
+
+  ⬇ অরিজিনাল ভিডিও ডাউনলোড
+
+  </a>
 
 </div>
 
 <div class="card">
 
-  <h3 style="color:#e52d42">TikTok লিংক চেকার</h3>
+  <h3 style="color:#e52d42"
 
-  <p class="small">TikTok ভিডিওর লিংক এখানে পেস্ট করুন।</p>
+  data-en="TikTok Link Checker"
 
-  <input id="tiktokUrl" type="text" placeholder="https://www.tiktok.com/@username/video/...">
+  data-bn="TikTok লিংক চেকার">
 
-  <button class="btn" onclick="checkTikTok()">কোয়ালিটি যাচাই করুন</button>
+  TikTok লিংক চেকার
+
+  </h3>
+
+  <p class="small"
+
+  data-en="Paste the TikTok video link here."
+
+  data-bn="TikTok ভিডিওর লিংক এখানে পেস্ট করুন।">
+
+  TikTok ভিডিওর লিংক এখানে পেস্ট করুন।
+
+  </p>
+
+  <input id="tiktokUrl" type="text"
+
+  placeholder="https://www.tiktok.com/@username/video/...">
+
+  <button class="btn" onclick="checkTikTok()"
+
+  data-en="Check quality"
+
+  data-bn="কোয়ালিটি যাচাই করুন">
+
+  কোয়ালিটি যাচাই করুন
+
+  </button>
 
   <div id="linkResult" class="result" style="display:none"></div>
 
 </div>
 
-<div class="card">
+<!-- PREMIUM PAYMENT SECTION -->
 
-  <h3>💳 পেমেন্ট মেথড</h3>
+<div class="card hidden" id="premiumPanel">
+
+  <h3 data-en="💳 Premium Payment Methods"
+
+  data-bn="💳 পেমেন্ট মেথড">
+
+  💳 পেমেন্ট মেথড
+
+  </h3>
 
   <div class="pay">
 
-    <div><strong style="color:#d82970">bKash</strong><br><small>বিকাশ</small></div>
+    <div>
 
-    <div><strong style="color:#ed6b22">নগদ</strong><br><small>Nagad</small></div>
+      <strong style="color:#d82970">bKash</strong>
+
+      <br>
+
+      <small data-en="bKash" data-bn="বিকাশ">বিকাশ</small>
+
+    </div>
+
+    <div>
+
+      <strong style="color:#ed6b22">Nagad</strong>
+
+      <br>
+
+      <small data-en="Nagad" data-bn="নগদ">নগদ</small>
+
+    </div>
 
   </div>
 
-  <p style="text-align:center;font-size:20px;font-weight:bold">01723253940</p>
+  <p style="text-align:center;font-size:20px;font-weight:bold">
 
-  <p class="small" style="text-align:center">বিকাশ / নগদ — একই নম্বর</p>
+  01723253940
 
-  <div class="price">৳৫০ — <b>১০টি ভিডিও</b></div>
+  </p>
 
-  <div class="price">৳১০০ — <b>২৫টি ভিডিও</b></div>
+  <p class="small" style="text-align:center"
 
-  <div class="price">৳২০০ — <b>৬০টি ভিডিও</b></div>
+  data-en="Same number for bKash / Nagad"
 
-  <p class="notice">পেমেন্ট করার আগে প্যাকেজ ও নম্বর যাচাই করুন। পেমেন্ট যাচাই ও ভিডিও ক্রেডিট চালুর ব্যবস্থা সার্ভারে সংযুক্ত করতে হবে।</p>
+  data-bn="বিকাশ / নগদ — একই নম্বর">
+
+  বিকাশ / নগদ — একই নম্বর
+
+  </p>
+
+  <div class="price"
+
+  data-en="৳50 — 10 videos"
+
+  data-bn="৳৫০ — ১০টি ভিডিও">
+
+  ৳৫০ — <b>১০টি ভিডিও</b>
+
+  </div>
+
+  <div class="price"
+
+  data-en="৳100 — 25 videos"
+
+  data-bn="৳১০০ — ২৫টি ভিডিও">
+
+  ৳১০০ — <b>২৫টি ভিডিও</b>
+
+  </div>
+
+  <div class="price"
+
+  data-en="৳200 — 60 videos"
+
+  data-bn="৳২০০ — ৬০টি ভিডিও">
+
+  ৳২০০ — <b>৬০টি ভিডিও</b>
+
+  </div>
+
+  <p class="notice"
+
+  data-en="Check the package and number before paying. Payment verification and video credits must be connected to a server."
+
+  data-bn="পেমেন্ট করার আগে প্যাকেজ ও নম্বর যাচাই করুন। পেমেন্ট যাচাই ও ভিডিও ক্রেডিট চালুর ব্যবস্থা সার্ভারে সংযুক্ত করতে হবে।">
+
+  পেমেন্ট করার আগে প্যাকেজ ও নম্বর যাচাই করুন। পেমেন্ট যাচাই ও ভিডিও ক্রেডিট চালুর ব্যবস্থা সার্ভারে সংযুক্ত করতে হবে।
+
+  </p>
 
 </div>
 
 <div class="card">
 
-  <h3>📢 Telegram Join Required</h3>
+  <h3 data-en="📢 Telegram Join Required"
 
-  <p class="small">ভিডিও প্রসেসিং ব্যবহারের আগে আমাদের Telegram চ্যানেলে জয়েন করুন।</p>
+  data-bn="📢 Telegram Join Required">
 
-  <a class="btn" href="https://t.me/+tDlA9p7mZiAyNjk1" target="_blank" style="text-align:center">Telegram-এ Join করুন ↗</a>
+  📢 Telegram Join Required
 
-  <p class="notice">প্রকৃত সদস্য যাচাই চালু করতে Telegram Bot ও সার্ভার সংযোগ প্রয়োজন। শুধু এই HTML পেজ দিয়ে জয়েন যাচাই করা যায় না।</p>
+  </h3>
+
+  <p class="small"
+
+  data-en="Join our Telegram channel before using video processing."
+
+  data-bn="ভিডিও প্রসেসিং ব্যবহারের আগে আমাদের Telegram চ্যানেলে জয়েন করুন।">
+
+  ভিডিও প্রসেসিং ব্যবহারের আগে আমাদের Telegram চ্যানেলে জয়েন করুন।
+
+  </p>
+
+  <a class="btn"
+
+  href="https://t.me/+tDlA9p7mZiAyNjk1"
+
+  target="_blank" rel="noopener"
+
+  style="text-align:center"
+
+  data-en="Join Telegram ↗"
+
+  data-bn="Telegram-এ Join করুন ↗">
+
+  Telegram-এ Join করুন ↗
+
+  </a>
+
+  <p class="notice"
+
+  data-en="Actual membership verification requires a Telegram bot and server connection."
+
+  data-bn="প্রকৃত সদস্য যাচাই চালু করতে Telegram Bot ও সার্ভার সংযোগ প্রয়োজন।">
+
+  প্রকৃত সদস্য যাচাই চালু করতে Telegram Bot ও সার্ভার সংযোগ প্রয়োজন।
+
+  </p>
 
 </div>
 
-<div class="notice">
+<div class="notice"
 
-  গুরুত্বপূর্ণ: এই পেজ ভিডিওকে নতুন করে Encode বা Compress করে না। TikTok-এ আপলোডের পর TikTok নিজস্বভাবে ভিডিও কমপ্রেস করতে পারে। এই ওয়েবসাইট তা নিয়ন্ত্রণ করতে পারে না।
+data-en="Important: This page does not encode or compress the video again. TikTok may compress videos after upload. This website cannot control that."
+
+data-bn="গুরুত্বপূর্ণ: এই পেজ ভিডিওকে নতুন করে Encode বা Compress করে না। TikTok-এ আপলোডের পর TikTok নিজস্বভাবে ভিডিও কমপ্রেস করতে পারে। এই ওয়েবসাইট তা নিয়ন্ত্রণ করতে পারে না।">
+
+গুরুত্বপূর্ণ: এই পেজ ভিডিওকে নতুন করে Encode বা Compress করে না। TikTok-এ আপলোডের পর TikTok নিজস্বভাবে ভিডিও কমপ্রেস করতে পারে। এই ওয়েবসাইট তা নিয়ন্ত্রণ করতে পারে না।
 
 </div>
 
-<footer>Imran Video Transcode • Original File Pass-through</footer>
+<footer>
+
+Imran Video Transcode • Original File Pass-through
+
+</footer>
 
 </div>
 
@@ -198,11 +410,57 @@ let currentURL = null;
 
 function chooseMode(button,mode){
 
-  document.querySelectorAll(".method").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".method").forEach(x=>{
+
+    x.classList.remove("active");
+
+  });
 
   button.classList.add("active");
 
   selectedMode = mode;
+
+  document.getElementById("premiumPanel").classList.add("hidden");
+
+}
+
+function openPremium(button){
+
+  document.querySelectorAll(".method").forEach(x=>{
+
+    x.classList.remove("active");
+
+  });
+
+  button.classList.add("active");
+
+  selectedMode = "Premium";
+
+  document.getElementById("premiumPanel").classList.remove("hidden");
+
+  document.getElementById("premiumPanel").scrollIntoView({
+
+    behavior:"smooth",
+
+    block:"start"
+
+  });
+
+}
+
+function setLanguage(language){
+
+  document.documentElement.lang = language;
+
+  document.querySelectorAll("[data-en][data-bn]").forEach(el=>{
+
+    el.innerHTML = el.dataset[language];
+
+  });
+
+  document.getElementById("enBtn").classList.toggle("active",language==="en");
+
+  document.getElementById("bnBtn").classList.toggle("active",language==="bn");
 
 }
 
@@ -260,7 +518,7 @@ fileInput.addEventListener("change",()=>{
 
     document.getElementById("videoInfo").textContent =
 
-      "এই ভিডিওর তথ্য ব্রাউজারে পড়া যায়নি।";
+    "এই ভিডিওর তথ্য ব্রাউজারে পড়া যায়নি।";
 
   };
 
@@ -272,7 +530,15 @@ function escapeHTML(value){
 
   return value.replace(/[&<>"']/g,c=>({
 
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    "&":"&amp;",
+
+    "<":"&lt;",
+
+    ">":"&gt;",
+
+    '"':"&quot;",
+
+    "'":"&#39;"
 
   })[c]);
 
@@ -292,7 +558,7 @@ function checkTikTok(){
 
     const host = parsed.hostname.toLowerCase();
 
-    if(!host.endsWith("tiktok.com")){
+    if(!(host==="tiktok.com" || host.endsWith(".tiktok.com"))){
 
       throw new Error("invalid");
 
@@ -300,8 +566,18 @@ function checkTikTok(){
 
     box.textContent =
 
-      "TikTok লিংকটি সঠিক ফরম্যাটের মনে হচ্ছে। তবে শুধু লিংক দিয়ে প্রকৃত Resolution, FPS বা Bitrate যাচাই করা যাচ্ছে না। এজন্য TikTok তথ্য সংগ্রহের সার্ভার সংযোগ প্রয়োজন।";
+    "TikTok লিংকটি সঠিক ফরম্যাটের মনে হচ্ছে। তবে শুধু লিংক দিয়ে প্রকৃত Resolution, FPS বা Bitrate যাচাই করা যাচ্ছে না। এজন্য TikTok তথ্য সংগ্রহের সার্ভার সংযোগ প্রয়োজন।";
 
   }catch(e){
 
     box.textContent = "সঠিক TikTok ভিডিও লিংক দিন।";
+
+  }
+
+}
+
+</script>
+
+</body>
+
+</html>
