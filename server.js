@@ -12,24 +12,30 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const MAX_MB = Math.max(1, Number(process.env.MAX_UPLOAD_MB || 500));
 
+const DATABASE_URL = process.env.DATABASE_URL;
+const ADMIN_KEY = process.env.DEMO_ADMIN_KEY;
+
 const JOIN_URL =
   process.env.TELEGRAM_JOIN_URL ||
   "https://t.me/+tDlA9p7mZiAyNjk1";
 
-const ADMIN_KEY = process.env.DEMO_ADMIN_KEY;
-
-if (!process.env.DATABASE_URL || !ADMIN_KEY) {
+// Environment validation
+if (!DATABASE_URL || !ADMIN_KEY) {
   console.error(
-    "DATABASE_URL এবং DEMO_ADMIN_KEY সেট করতে হবে।"
+    "ERROR: DATABASE_URL অথবা DEMO_ADMIN_KEY পাওয়া যায়নি।"
   );
   process.exit(1);
 }
 
-// PostgreSQL connection
+// PostgreSQL
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: DATABASE_URL,
   ssl: { rejectUnauthorized: false },
   connectionTimeoutMillis: 10000
+});
+
+pool.on("error", (err) => {
+  console.error("Unexpected database error:", err.message);
 });
 
 // Temporary upload directory
@@ -63,26 +69,16 @@ app.use((req, res, next) => {
 
 app.use(express.static(path.join(__dirname, "public")));
 
-// Package configuration
+// Packages
 const packages = {
-  p50: {
-    amount: 50,
-    credits: 10
-  },
-  p100: {
-    amount: 100,
-    credits: 25
-  },
-  p200: {
-    amount: 200,
-    credits: 60
-  }
+  p50: { amount: 50, credits: 10 },
+  p100: { amount: 100, credits: 25 },
+  p200: { amount: 200, credits: 60 }
 };
 
 // PIN hashing
-const hashPin = pin =>
-  crypto
-    .createHash("sha256")
+const hashPin = (pin) =>
+  crypto.createHash("sha256")
     .update(String(pin))
     .digest("hex");
 
@@ -124,7 +120,7 @@ async function initDatabase() {
   console.log("PostgreSQL database connected.");
 }
 
-// Configuration API
+// Configuration
 app.get("/api/config", (_req, res) => {
   res.json({
     joinUrl: JOIN_URL,
@@ -163,10 +159,7 @@ app.get("/api/demo/packages", (_req, res) => {
 // Create demo order
 app.post("/api/demo/orders", async (req, res) => {
   try {
-    const packageId = String(
-      req.body.packageId || ""
-    );
-
+    const packageId = String(req.body.packageId || "");
     const selected = packages[packageId];
 
     if (!selected) {
@@ -176,7 +169,6 @@ app.post("/api/demo/orders", async (req, res) => {
     }
 
     const id = crypto.randomUUID();
-
     const pin = String(
       crypto.randomInt(10000000, 100000000)
     );
@@ -203,7 +195,6 @@ app.post("/api/demo/orders", async (req, res) => {
       status: "pending",
       message: "এটি শুধু Demo Order, কোনো টাকা নেওয়া হয়নি।"
     });
-
   } catch (err) {
     console.error("Order error:", err.message);
 
@@ -214,102 +205,81 @@ app.post("/api/demo/orders", async (req, res) => {
 });
 
 // Submit demo order
-app.post(
-  "/api/demo/orders/:id/submit",
-  async (req, res) => {
-    try {
-      const pin = String(req.body.pin || "");
+app.post("/api/demo/orders/:id/submit", async (req, res) => {
+  try {
+    const pin = String(req.body.pin || "");
 
-      if (!/^\d{8}$/.test(pin)) {
-        return res.status(400).json({
-          message: "৮ সংখ্যার PIN দিন।"
-        });
-      }
-
-      const result = await pool.query(
-        `UPDATE demo_orders
-         SET status = 'demo_submitted'
-         WHERE id = $1
-         AND pin_hash = $2
-         AND status = 'pending'
-         RETURNING id, amount, credits, status`,
-        [
-          req.params.id,
-          hashPin(pin)
-        ]
-      );
-
-      if (!result.rowCount) {
-        return res.status(404).json({
-          message: "Order পাওয়া যায়নি।"
-        });
-      }
-
-      res.json({
-        demoOnly: true,
-        order: result.rows[0],
-        message: "Demo submission সম্পন্ন।"
-      });
-
-    } catch (err) {
-      console.error("Submission error:", err.message);
-
-      res.status(500).json({
-        message: "Submission ব্যর্থ।"
+    if (!/^\d{8}$/.test(pin)) {
+      return res.status(400).json({
+        message: "৮ সংখ্যার PIN দিন।"
       });
     }
+
+    const result = await pool.query(
+      `UPDATE demo_orders
+       SET status = 'demo_submitted'
+       WHERE id = $1
+       AND pin_hash = $2
+       AND status = 'pending'
+       RETURNING id, amount, credits, status`,
+      [req.params.id, hashPin(pin)]
+    );
+
+    if (!result.rowCount) {
+      return res.status(404).json({
+        message: "Order পাওয়া যায়নি।"
+      });
+    }
+
+    res.json({
+      demoOnly: true,
+      order: result.rows[0],
+      message: "Demo submission সম্পন্ন।"
+    });
+  } catch (err) {
+    console.error("Submission error:", err.message);
+
+    res.status(500).json({
+      message: "Submission ব্যর্থ।"
+    });
   }
-);
+});
 
 // Check order status
-app.post(
-  "/api/demo/orders/:id/status",
-  async (req, res) => {
-    try {
-      const pin = String(req.body.pin || "");
+app.post("/api/demo/orders/:id/status", async (req, res) => {
+  try {
+    const pin = String(req.body.pin || "");
 
-      const result = await pool.query(
-        `SELECT
-          id,
-          amount,
-          credits,
-          status,
-          created_at,
-          approved_at
-         FROM demo_orders
-         WHERE id = $1 AND pin_hash = $2`,
-        [
-          req.params.id,
-          hashPin(pin)
-        ]
-      );
+    const result = await pool.query(
+      `SELECT id, amount, credits, status,
+              created_at, approved_at
+       FROM demo_orders
+       WHERE id = $1 AND pin_hash = $2`,
+      [req.params.id, hashPin(pin)]
+    );
 
-      if (!result.rowCount) {
-        return res.status(404).json({
-          message: "Order ID বা PIN ভুল।"
-        });
-      }
-
-      const order = result.rows[0];
-
-      res.json({
-        demoOnly: true,
-        order,
-        availableDemoCredits:
-          order.status === "approved"
-            ? order.credits
-            : 0
-      });
-
-    } catch (err) {
-      console.error("Status error:", err.message);
-
-      res.status(500).json({
-        message: "Status পাওয়া যায়নি।"
+    if (!result.rowCount) {
+      return res.status(404).json({
+        message: "Order ID বা PIN ভুল।"
       });
     }
+
+    const order = result.rows[0];
+
+    res.json({
+      demoOnly: true,
+      order,
+      availableDemoCredits:
+        order.status === "approved" ? order.credits : 0
+    });
+  } catch (err) {
+    console.error("Status error:", err.message);
+
+    res.status(500).json({
+      message: "Status পাওয়া যায়নি।"
+    });
   }
-);
+});
 
 // Admin: List orders
 app.get(
@@ -318,13 +288,8 @@ app.get(
   async (_req, res) => {
     try {
       const result = await pool.query(
-        `SELECT
-          id,
-          package_id,
-          amount,
-          credits,
-          status,
-          created_at
+        `SELECT id, package_id, amount, credits,
+                status, created_at
          FROM demo_orders
          ORDER BY created_at DESC
          LIMIT 100`
@@ -334,7 +299,6 @@ app.get(
         demoOnly: true,
         orders: result.rows
       });
-
     } catch (err) {
       console.error("Admin orders:", err.message);
 
@@ -363,8 +327,7 @@ app.post(
 
       if (!result.rowCount) {
         return res.status(409).json({
-          message:
-            "Order নেই, অথবা আগে Demo submission হয়নি/অনুমোদিত হয়েছে।"
+          message: "Order নেই অথবা Demo submission হয়নি।"
         });
       }
 
@@ -373,7 +336,6 @@ app.post(
         order: result.rows[0],
         message: "Demo Order অনুমোদিত।"
       });
-
     } catch (err) {
       console.error("Approval error:", err.message);
 
@@ -392,17 +354,12 @@ const storage = multer.diskStorage({
 
   filename: (_req, file, cb) => {
     const ext =
-      path.extname(file.originalname).toLowerCase() ||
-      ".mp4";
+      path.extname(file.originalname).toLowerCase() || ".mp4";
 
-    cb(
-      null,
-      crypto.randomUUID() + ext
-    );
+    cb(null, crypto.randomUUID() + ext);
   }
 });
 
-// Allowed video formats
 const allowedExtensions = [
   ".mp4",
   ".mov",
@@ -413,11 +370,9 @@ const allowedExtensions = [
 
 const upload = multer({
   storage,
-
   limits: {
     fileSize: MAX_MB * 1024 * 1024
   },
-
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(
       file.originalname
@@ -439,49 +394,23 @@ const upload = multer({
 function removeFile(filePath) {
   if (!filePath) return;
 
-  fs.rm(
-    filePath,
-    { force: true },
-    err => {
-      if (err) {
-        console.error(
-          "File cleanup error:",
-          err.message
-        );
-      }
+  fs.rm(filePath, { force: true }, (err) => {
+    if (err) {
+      console.error("File cleanup error:", err.message);
     }
-  );
+  });
 }
 
-// ORIGINAL QUALITY VIDEO PROCESSING
-// No FFmpeg
-// No Re-encoding
-// No Resolution changes
-// No FPS changes
-// No Bitrate changes
-
+// Original video download (no re-encoding)
 app.post(
   "/api/transcode",
   upload.single("video"),
   async (req, res) => {
-
     if (!req.file) {
       return res.status(400).json({
         message: "ভিডিও নির্বাচন করুন।"
       });
     }
-
-    const requested = String(
-      req.body.mode || "hd"
-    ).toLowerCase();
-
-    const mode = [
-      "hd",
-      "instant",
-      "premium"
-    ].includes(requested)
-      ? requested
-      : "hd";
 
     try {
       const originalName = path
@@ -490,23 +419,17 @@ app.post(
 
       console.log(
         "Original video received:",
-        originalName,
-        "Mode:",
-        mode
+        originalName
       );
 
-      // Return the original uploaded file
       res.download(
         req.file.path,
         originalName,
-        err => {
+        (err) => {
           removeFile(req.file.path);
 
           if (err) {
-            console.error(
-              "Download error:",
-              err.message
-            );
+            console.error("Download error:", err.message);
 
             if (!res.headersSent) {
               res.status(500).json({
@@ -516,12 +439,8 @@ app.post(
           }
         }
       );
-
     } catch (err) {
-      console.error(
-        "Video processing error:",
-        err.message
-      );
+      console.error("Video error:", err.message);
 
       removeFile(req.file.path);
 
@@ -536,7 +455,6 @@ app.post(
 
 // Upload error handling
 app.use((err, req, res, next) => {
-
   if (req.file && req.file.path) {
     removeFile(req.file.path);
   }
@@ -546,20 +464,15 @@ app.use((err, req, res, next) => {
     err.code === "LIMIT_FILE_SIZE"
   ) {
     return res.status(413).json({
-      message:
-        `সর্বোচ্চ ${MAX_MB}MB ভিডিও আপলোড করা যাবে।`
+      message: `সর্বোচ্চ ${MAX_MB}MB ভিডিও আপলোড করা যাবে।`
     });
   }
 
-  console.error(
-    "Server error:",
-    err.message
-  );
+  console.error("Server error:", err.message);
 
   if (!res.headersSent) {
     res.status(400).json({
-      message:
-        err.message || "অনুরোধ ব্যর্থ।"
+      message: err.message || "অনুরোধ ব্যর্থ।"
     });
   }
 });
@@ -570,15 +483,9 @@ async function startServer() {
     await initDatabase();
 
     app.listen(PORT, "0.0.0.0", () => {
-      console.log(
-        `IMRAN TRANSCODE running on port ${PORT}`
-      );
-
-      console.log(
-        "Original Quality Preservation Enabled."
-      );
+      console.log(`IMRAN TRANSCODE running on port ${PORT}`);
+      console.log("Original Quality Preservation Enabled.");
     });
-
   } catch (err) {
     console.error(
       "Database initialization failed:",
@@ -589,4 +496,5 @@ async function startServer() {
   }
 }
 
+// IMPORTANT: Start the application
 startServer();
